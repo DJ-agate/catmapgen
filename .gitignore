@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Temporary files
+*.log
+.DS_Store
+*.tmp
+
+# Isaac Sim temporary files
+*.log.*
+*.lock
+.kit/
