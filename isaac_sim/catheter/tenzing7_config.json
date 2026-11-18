@@ -1,0 +1,58 @@
+{
+  "device": {
+    "name": "Route 92 Medical Tenzing 7",
+    "model_type": "simplified_geometric_proxy",
+    "units": "mm"
+  },
+  "documented": {
+    "distal_taper_length_mm": 20.0,
+    "distal_tip_shape": "smooth_flexible_conical",
+    "radiopaque_marker_count": 2,
+    "microwire_compatibility_max_in": 0.016
+  },
+  "regulatory_reference": {
+    "working_length_mm": 1510.0,
+    "shaft_outer_diameter_mm": 1.5748,
+    "shaft_inner_diameter_mm": 0.4826,
+    "source": "FDA K223530",
+    "note": "Reference dimensions; verify applicability to the specific Tenzing 7 configuration"
+  },
+  "assumptions": {
+    "simulation_segment_length_mm": 100.0,
+    "marker_band_width_mm": 0.75,
+    "marker_spacing_mm": null,
+    "tip_end_geometry": "rounded",
+    "shaft_geometry": "hollow_cylinder",
+    "wall_construction_visualization": [
+      "reinforced_proximal_shaft",
+      "unreinforced_distal_section"
+    ],
+    "note": "Assumed values are modelling choices, not verified manufacturer specifications",
+    "distal_tip_outer_diameter_mm": 0.8,
+    "taper_profile": "linear",
+    "taper_profile_note": "Illustrative linear approximation of progressive enlargement; exact manufacturer profile is unavailable.",
+    "distal_tip_diameter_note": "0.8 mm is a provisional interpretation of a 0.031-inch dimension in a product drawing; not independently confirmed.",
+    "wall_construction_visualization_note": "Visual modelling assumption only; not a verified material or mechanical construction specification."
+  },
+  "sources": [
+    {
+      "title": "Novel Tenzing 7 Delivery Catheter for Thrombectomy in Acute Stroke: A Clinical Multicenter Experience",
+      "authors": "Tonetti et al.",
+      "year": 2023,
+      "doi": "10.1161/SVIN.123.000940",
+      "supports": [
+        "20 mm approximate distal taper",
+        "smooth flexible conical tip",
+        "two radiopaque marker roles",
+        "0.016 inch maximum compatible microwire"
+      ]
+    },
+    {
+      "title": "FDA 510(k) K223530",
+      "supports": [
+        "regulatory reference working length",
+        "reference shaft dimensions"
+      ]
+    }
+  ]
+}
