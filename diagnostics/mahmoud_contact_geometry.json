@@ -1,0 +1,130 @@
+{
+  "model": "provisional segmented catheter contact baseline; not calibrated to Tenzing 7",
+  "walls": [
+    {
+      "path": "/World/TopCoW/Acom/Acom/Acom_obj",
+      "triangles": 178,
+      "removed_triangles": 0,
+      "winding": "inward"
+    },
+    {
+      "path": "/World/TopCoW/BA/BA/BA_obj",
+      "triangles": 1281,
+      "removed_triangles": 51,
+      "winding": "inward"
+    },
+    {
+      "path": "/World/TopCoW/L_ACA/L_ACA/L_ACA_obj",
+      "triangles": 1840,
+      "removed_triangles": 0,
+      "winding": "inward"
+    },
+    {
+      "path": "/World/TopCoW/L_ICA/L_ICA/L_ICA_obj",
+      "triangles": 1924,
+      "removed_triangles": 0,
+      "winding": "inward"
+    },
+    {
+      "path": "/World/TopCoW/L_MCA/L_MCA/L_MCA_obj",
+      "triangles": 1760,
+      "removed_triangles": 0,
+      "winding": "inward"
+    },
+    {
+      "path": "/World/TopCoW/L_PCA/L_PCA/L_PCA_obj",
+      "triangles": 2160,
+      "removed_triangles": 0,
+      "winding": "inward"
+    },
+    {
+      "path": "/World/TopCoW/L_Pcom/L_Pcom/L_Pcom_obj",
+      "triangles": 594,
+      "removed_triangles": 0,
+      "winding": "inward"
+    },
+    {
+      "path": "/World/TopCoW/R_ACA/R_ACA/R_ACA_obj",
+      "triangles": 2100,
+      "removed_triangles": 0,
+      "winding": "inward"
+    },
+    {
+      "path": "/World/TopCoW/R_ICA/R_ICA/R_ICA_obj",
+      "triangles": 2480,
+      "removed_triangles": 0,
+      "winding": "inward"
+    },
+    {
+      "path": "/World/TopCoW/R_MCA/R_MCA/R_MCA_obj",
+      "triangles": 1872,
+      "removed_triangles": 0,
+      "winding": "inward"
+    },
+    {
+      "path": "/World/TopCoW/R_PCA/R_PCA/R_PCA_obj",
+      "triangles": 2004,
+      "removed_triangles": 0,
+      "winding": "inward"
+    },
+    {
+      "path": "/World/TopCoW/R_Pcom/R_Pcom/R_Pcom_obj",
+      "triangles": 686,
+      "removed_triangles": 0,
+      "winding": "inward"
+    }
+  ],
+  "source_files_unchanged": true,
+  "inlet": {
+    "mesh_path": "/World/TopCoW/BA/BA/BA_obj",
+    "removed_triangles": 51,
+    "boundary_edges": 17,
+    "boundary_loops": 1,
+    "boundary_vertex_degrees": [
+      2
+    ],
+    "nonmanifold_edges": 0
+  },
+  "segments": 50,
+  "joints": 49,
+  "segment_length_m": 0.002,
+  "base_position_m": [
+    0.004902174720621007,
+    -0.05150351345655808,
+    -0.10388225331951158
+  ],
+  "tip_position_m": [
+    0.0003977775553598859,
+    -0.012776158385687165,
+    -0.011795862765090745
+  ],
+  "direction": [
+    -0.04504396951313746,
+    0.38727353231420336,
+    0.9208638618055219
+  ],
+  "config": {
+    "label": "provisional segmented catheter contact baseline; not calibrated to Tenzing 7",
+    "links": 50,
+    "length_m": 0.1,
+    "shaft_radius_m": 0.0007874,
+    "tip_radius_m": 0.0004,
+    "taper_length_m": 0.02,
+    "mass_per_link_kg": 1e-05,
+    "bending_limit_degrees": 20,
+    "bending_stiffness_Nm_per_degree": 1e-08,
+    "bending_damping_Nm_s_per_degree": 1e-10,
+    "contact_offset_m": 2e-05,
+    "rest_offset_m": 0,
+    "static_friction": 0.1,
+    "dynamic_friction": 0.1,
+    "restitution": 0,
+    "physics_steps_per_second": 240,
+    "solver_position_iterations": 32,
+    "solver_velocity_iterations": 16,
+    "gravity_m_s2": 0,
+    "anchor": "proximal link is kinematic; no advancement command"
+  },
+  "scene": "isaac_sim/scenes/topcow_contact_mahmoud.usda",
+  "limitation": "Only the inferior BA cap is opened. Other vessel caps remain; no navigation claim."
+}
