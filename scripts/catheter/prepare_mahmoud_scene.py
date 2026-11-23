@@ -65,6 +65,9 @@ def main():
     tip_target = inlet - 0.001 * direction
     rotation = Gf.Rotation(Gf.Vec3d(0, 0, 1), Gf.Vec3d(*map(float, direction)))
     translation = tip_target - np.array(rotation.TransformDir(tip_local * scale))
+    graph = stage.GetPrimAtPath('/World/PushGraph')
+    if graph:
+        graph.SetActive(False)  # Retain the old animation graph without allowing pose resets.
     catheter = stage.GetPrimAtPath('/World/Catheter')
     catheter.GetReferences().ClearReferences()
     catheter.GetReferences().AddReference(REF, Sdf.Path('/World/tenzing7_distal_segment'))

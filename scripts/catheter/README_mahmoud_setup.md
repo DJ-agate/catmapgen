@@ -42,6 +42,7 @@ unchanged anatomy vertices, and unchanged original scene/catheter asset file has
 The BA mesh is capped, and this scene has no configured contact or catheter mechanics.
 Opening the inlet, selecting an appropriate flexible mechanical representation, adding
 collision/contact behavior, implementing actuation, and recording trials remain.
-The existing PushGraph has animation-curve nodes; it is not an established navigation
-controller. Confirm whether the team has mechanics or World Model code elsewhere
+The existing PushGraph has animation-curve nodes that reset the pose at scene load.
+It is retained but deactivated in this personal scene to preserve the initial pose.
+It is not an established navigation controller. Confirm whether the team has mechanics or World Model code elsewhere
 before implementing those parts again. No simulated navigation result is claimed.
