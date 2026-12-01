@@ -1,0 +1,11 @@
+[package]
+version = "1.0.0"
+title = "Catmapgen Session Transform Fix"
+description = "Repairs the known stale Tenzing 7 catheter session-layer translation override."
+category = "Internal"
+
+[dependencies]
+"omni.usd" = {}
+
+[[python.module]]
+name = "catmapgen.session_transform_fix"

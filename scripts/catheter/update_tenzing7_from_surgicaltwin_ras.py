@@ -273,6 +273,20 @@ def main():
     mesh.GetPointsAttr().Set(
         Vt.Vec3fArray([Gf.Vec3f(*p) for p in vertices_local])
     )
+
+    # Keep the USD bounding box synchronized with the generated mesh points.
+    local_points_array = np.asarray(
+        [[p[0], p[1], p[2]] for p in vertices_local], dtype=float
+    )
+    extent_min = local_points_array.min(axis=0)
+    extent_max = local_points_array.max(axis=0)
+    mesh.CreateExtentAttr().Set(
+        Vt.Vec3fArray([
+            Gf.Vec3f(*extent_min),
+            Gf.Vec3f(*extent_max),
+        ])
+    )
+
     mesh.GetFaceVertexCountsAttr().Set(Vt.IntArray(face_counts))
     mesh.GetFaceVertexIndicesAttr().Set(Vt.IntArray(face_indices))
     mesh.GetSubdivisionSchemeAttr().Set(UsdGeom.Tokens.none)
@@ -296,6 +310,19 @@ def main():
     check_mesh = UsdGeom.Mesh(check_prim)
 
     check_points = np.asarray(check_mesh.GetPointsAttr().Get(), dtype=float)
+    check_extent = np.asarray(check_mesh.GetExtentAttr().Get(), dtype=float)
+
+    expected_extent = np.stack([
+        check_points.min(axis=0),
+        check_points.max(axis=0),
+    ])
+
+    extent_error = float(np.max(np.abs(check_extent - expected_extent)))
+    if extent_error > 1e-5:
+        raise RuntimeError(
+            f"Exported USD extent mismatch: max error {extent_error}"
+        )
+
     check_counts = list(check_mesh.GetFaceVertexCountsAttr().Get())
     check_indices = list(check_mesh.GetFaceVertexIndicesAttr().Get())
 
@@ -330,6 +357,8 @@ def main():
     print("Centerline length (mm):", round(total_length_m * 1000, 4))
     print("Tip (Isaac m):", centerline_m[-1].tolist())
     print("USD reopen validation: PASSED")
+    print("Extent validation: PASSED")
+    print("Extent max error:", extent_error)
     print("Original scene and source mesh: unchanged")
 
 
