@@ -1,0 +1,68 @@
+{
+  "case": "TopCoW 8, basilar and posterior cerebral arteries",
+  "root_advance_mm": 30.0,
+  "steps": 1440,
+  "clearance_violation_tolerance_mm": 0.05,
+  "segment_length_tolerance_mm": 0.1,
+  "guide": "fixed-node baseline",
+  "criterion": "Five consecutive branch-labeled tip samples before any clearance or segment-length violation",
+  "scope": "Exploratory axial insertion, provisional catheter mechanics, sampled node clearance",
+  "wall_enabled": {
+    "initial_tip_axial_from_inlet_mm": -1.0000020265579224,
+    "final_tip_axial_from_inlet_mm": 29.000096023082733,
+    "final_tip_ras_mm": [
+      -0.9536130468796044,
+      -1.1579244267655215,
+      15.83014209472789
+    ],
+    "final_tip_voxel_label": "background",
+    "max_segment_length_error_mm": 14.357974752783775,
+    "max_wall_projection_mm": 6.271705497056246,
+    "frames_with_node_clearance_violation": 330,
+    "frames_with_segment_length_violation": 827,
+    "first_segment_length_violation_at_command_mm": 12.770833333333334,
+    "first_invalid_at_command_mm": 12.770833333333334,
+    "min_evaluated_node_clearance_mm": -12.015190124511719,
+    "branches": {
+      "R_PCA": {
+        "tip_samples_in_branch": 0,
+        "valid_samples": 0,
+        "first_five_valid_samples_start_mm": null
+      },
+      "L_PCA": {
+        "tip_samples_in_branch": 388,
+        "valid_samples": 0,
+        "first_five_valid_samples_start_mm": null
+      }
+    }
+  },
+  "wall_disabled": {
+    "initial_tip_axial_from_inlet_mm": -1.0000020265579224,
+    "final_tip_axial_from_inlet_mm": 29.000112786889076,
+    "final_tip_ras_mm": [
+      -0.9535468021283204,
+      -1.1579180791616728,
+      15.83016087000473
+    ],
+    "final_tip_voxel_label": "background",
+    "max_segment_length_error_mm": 15.000095590949059,
+    "max_wall_projection_mm": 0.0,
+    "frames_with_node_clearance_violation": 900,
+    "frames_with_segment_length_violation": 716,
+    "first_segment_length_violation_at_command_mm": 15.104166666666666,
+    "first_invalid_at_command_mm": 11.270833333333332,
+    "min_evaluated_node_clearance_mm": -12.015216827392578,
+    "branches": {
+      "R_PCA": {
+        "tip_samples_in_branch": 0,
+        "valid_samples": 0,
+        "first_five_valid_samples_start_mm": null
+      },
+      "L_PCA": {
+        "tip_samples_in_branch": 0,
+        "valid_samples": 0,
+        "first_five_valid_samples_start_mm": null
+      }
+    }
+  }
+}

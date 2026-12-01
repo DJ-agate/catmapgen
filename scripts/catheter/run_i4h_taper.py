@@ -63,13 +63,41 @@ def project_tapered_wall(
     predicted[i] = projected
 
 
+@wp.kernel
+def project_releasing_guide(
+    current: wp.array(dtype=wp.vec3), predicted: wp.array(dtype=wp.vec3),
+    inv_mass: wp.array(dtype=float), step_size: float, first_x: float,
+    stiffness: float, fixed_end: int,
+):
+    index = wp.tid()
+    nominal_x = current[0][0] + float(index) * step_size
+    if index >= fixed_end or nominal_x > 0.0 or inv_mass[index] <= 0.0:
+        return
+    point = predicted[index]
+    guide_point = wp.vec3(wp.clamp(point[0], first_x, 0.0), 0.0, 0.0)
+    predicted[index] = point + (guide_point - point) * stiffness
+
+
 class TaperedCatheterSolver(XCathRodSolver):
     """Reuse i4h rod dynamics and track guidance with tapered SDF clearance."""
 
-    def __init__(self, config, radii, **kwargs):
+    def __init__(self, config, radii, *, release_guide, **kwargs):
+        self.release_guide = release_guide
+        self.guide_step_size = config.geometry.segment_length
         super().__init__(config, **kwargs)
         self.node_radii = wp.array(radii, dtype=float, device=config.device)
         self.max_correction_by_node = wp.zeros(self.num_points, dtype=float, device=config.device)
+
+    def _project_track_guidance(self, ws, dev):
+        if not self.release_guide:
+            super()._project_track_guidance(ws, dev)
+            return
+        # CUDA graphs read the current root on each replay.
+        wp.launch(project_releasing_guide, dim=ws.num_points, inputs=[
+            ws.positions, ws.predicted_positions, ws.inv_masses, self.guide_step_size,
+            float(self.track_start[0]), float(self.track_stiffness),
+            ws.num_points - self.tip_num_edges,
+        ], device=dev)
 
     def _project_vessel_containment(self, ws, dev):
         if not self.collision_enabled:
@@ -102,7 +130,8 @@ def mesh_for_solver(stage, path, origin, basis):
                    indices=wp.array(faces.ravel(), dtype=wp.int32, device="cuda"))
 
 
-def run_rod(mesh, radii, local_base, step_size, use_walls):
+def run_rod(mesh, radii, local_base, step_size, use_walls, *,
+            advance_m=0.010, steps=480, release_guide=False):
     cfg = RodConfig()
     cfg.geometry.num_segments = len(radii) - 1
     cfg.geometry.segment_length = step_size
@@ -115,7 +144,8 @@ def run_rod(mesh, radii, local_base, step_size, use_walls):
     cfg.solver.dt = dt
     track = np.array([local_base - step_size, 0, 0], dtype=np.float32)
     solver = TaperedCatheterSolver(
-        cfg, radii, collision_mesh=mesh, collision_enabled=use_walls,
+        cfg, radii, release_guide=release_guide,
+        collision_mesh=mesh, collision_enabled=use_walls,
         track_start=track, track_dir=np.array([1, 0, 0], dtype=np.float32),
         track_length=-float(track[0]), tip_num_edges=14,
         particle_radius=float(radii[0]), segment_length=step_size,
@@ -130,7 +160,7 @@ def run_rod(mesh, radii, local_base, step_size, use_walls):
         dest.assign(wp.array(initial, dtype=wp.vec3, device=cfg.device))
     print(f"Stepping rod with vessel contact = {use_walls}", flush=True)
     frames = [initial.copy()]
-    command = np.linspace(0, 0.010, 481)
+    command = np.linspace(0, advance_m, steps + 1)
     for advance in command[1:]:
         solver.set_root_position([local_base + advance, 0, 0])
         solver.step(dt)

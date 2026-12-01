@@ -15,10 +15,13 @@ commit=6232f84e5c6878f5df3012b97172d6a64015ae5f
 out="${2:-$HOME/projects/catheter-solver-demo}"
 solver_src="$upstream/catheter-vasculature-solver/src"
 case "${1:-simulate}" in
-    simulate|check-clearance)
+    simulate|check-clearance|branch)
         script="$root/scripts/catheter/run_i4h_taper.py"
         argv=(--out "$out")
-        if [[ "${1:-simulate}" == check-clearance ]]; then
+        if [[ "${1:-simulate}" == branch ]]; then
+      script="$root/scripts/catheter/run_i4h_branch.py"
+      argv=(--out "$out" --mesh "$out/junction.npz" "${@:3}")
+    elif [[ "${1:-simulate}" == check-clearance ]]; then
             script="$root/scripts/catheter/check_i4h_taper_clearance.py"
             argv=()
         fi
@@ -37,7 +40,7 @@ case "${1:-simulate}" in
             /isaac-sim/python.sh "$root/scripts/catheter/run_i4h_taper.py" --render --out "$out"
         ;;
     *)
-        echo "Usage: $0 {simulate|check-clearance|render} [absolute output directory]" >&2
+        echo "Usage: $0 {simulate|check-clearance|render|branch} [absolute output directory]" >&2
         exit 2
         ;;
 esac
