@@ -57,6 +57,7 @@ def evaluate(frames, command, corrections, radii, step_size, closed_mesh, origin
     max_error_mm = length_errors.max(axis=1) * 1000
     invalid_clearance = np.any(node_violations, axis=1)
     invalid_length = max_error_mm > 0.10
+    # A tip sample after any earlier model violation cannot establish reachability.
     valid_history = ~np.logical_or.accumulate(invalid_clearance | invalid_length)
     first_invalid = np.flatnonzero(~valid_history)
     first_length = np.flatnonzero(invalid_length)
@@ -100,7 +101,11 @@ def main():
     parser.add_argument("--mesh", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--fixed-guide", action="store_true", help="Use the original fixed-node guide")
+    parser.add_argument("--contact-length-iterations", type=int, default=128,
+                        help="Alternate rod length and wall projections per step (default: %(default)s)")
     args = parser.parse_args()
+    if args.contact_length_iterations < 0:
+        parser.error("--contact-length-iterations must be nonnegative")
     args.out.mkdir(parents=True, exist_ok=True)
     geometry = json.loads((ROOT / "diagnostics/mahmoud_contact_geometry.json").read_text())
     params = geometry["config"]
@@ -117,6 +122,7 @@ def main():
         "case": "TopCoW 8, basilar and posterior cerebral arteries",
         "root_advance_mm": advance_m * 1000,
         "steps": steps,
+        "contact_length_iterations": args.contact_length_iterations,
         "clearance_violation_tolerance_mm": 0.05,
         "segment_length_tolerance_mm": 0.10,
         "guide": "fixed-node baseline" if args.fixed_guide else "release nodes at nominal guide exit",
@@ -132,6 +138,7 @@ def main():
             frames, command, corrections = run_rod(
                 mesh, radii, -0.001 - length, samples[1], use_wall,
                 advance_m=advance_m, steps=steps, release_guide=not args.fixed_guide,
+                contact_length_iterations=args.contact_length_iterations,
             )
             report[key], labels, gaps = evaluate(
                 frames, command, corrections, radii, samples[1], closed_mesh, origin, basis, data,

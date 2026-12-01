@@ -78,10 +78,34 @@ def project_releasing_guide(
     predicted[index] = point + (guide_point - point) * stiffness
 
 
+@wp.kernel
+def project_rod_lengths(
+    predicted: wp.array(dtype=wp.vec3), inv_mass: wp.array(dtype=float),
+    rest_length: float, parity: int, edge_count: int,
+):
+    # Edges of the same parity share no vertices.
+    left = 2 * wp.tid() + parity
+    if left >= edge_count:
+        return
+    right = left + 1
+    w_left = inv_mass[left]
+    w_right = inv_mass[right]
+    total_weight = w_left + w_right
+    delta = predicted[right] - predicted[left]
+    distance = wp.length(delta)
+    if total_weight <= 0.0 or distance <= 1.0e-10:
+        return
+    # Split the correction by inverse mass so a pinned endpoint stays fixed.
+    correction = delta * ((distance - rest_length) / (distance * total_weight))
+    predicted[left] = predicted[left] + w_left * correction
+    predicted[right] = predicted[right] - w_right * correction
+
+
 class TaperedCatheterSolver(XCathRodSolver):
     """Reuse i4h rod dynamics and track guidance with tapered SDF clearance."""
 
-    def __init__(self, config, radii, *, release_guide, **kwargs):
+    def __init__(self, config, radii, *, release_guide, contact_length_iterations, **kwargs):
+        self.contact_length_iterations = contact_length_iterations
         self.release_guide = release_guide
         self.guide_step_size = config.geometry.segment_length
         super().__init__(config, **kwargs)
@@ -99,8 +123,27 @@ class TaperedCatheterSolver(XCathRodSolver):
             ws.num_points - self.tip_num_edges,
         ], device=dev)
 
+    def _project_length_and_contact(self, ws, dev):
+        edge_count = ws.num_points - 1
+        wall_args = [ws.positions, ws.predicted_positions, ws.inv_masses,
+                     self.node_radii, self.max_correction_by_node,
+                     self.collision_mesh.id, self.max_dist]
+        # A wall-only correction can stretch nearby segments. Each sweep
+        # restores segment lengths and ends by enforcing wall clearance.
+        for _ in range(self.contact_length_iterations):
+            self._project_track_guidance(ws, dev)
+            for parity in (0, 1):
+                wp.launch(project_rod_lengths, dim=(edge_count + 1) // 2, inputs=[
+                    ws.predicted_positions, ws.inv_masses, self.guide_step_size,
+                    parity, edge_count,
+                ], device=dev)
+            wp.launch(project_tapered_wall, dim=ws.num_points, inputs=wall_args, device=dev)
+
     def _project_vessel_containment(self, ws, dev):
         if not self.collision_enabled:
+            return
+        if self.contact_length_iterations:
+            self._project_length_and_contact(ws, dev)
             return
         for _ in range(self.collision_iterations):
             wp.launch(project_tapered_wall, dim=ws.num_points, inputs=[
@@ -131,7 +174,7 @@ def mesh_for_solver(stage, path, origin, basis):
 
 
 def run_rod(mesh, radii, local_base, step_size, use_walls, *,
-            advance_m=0.010, steps=480, release_guide=False):
+            advance_m=0.010, steps=480, release_guide=False, contact_length_iterations=0):
     cfg = RodConfig()
     cfg.geometry.num_segments = len(radii) - 1
     cfg.geometry.segment_length = step_size
@@ -145,6 +188,7 @@ def run_rod(mesh, radii, local_base, step_size, use_walls, *,
     track = np.array([local_base - step_size, 0, 0], dtype=np.float32)
     solver = TaperedCatheterSolver(
         cfg, radii, release_guide=release_guide,
+        contact_length_iterations=contact_length_iterations,
         collision_mesh=mesh, collision_enabled=use_walls,
         track_start=track, track_dir=np.array([1, 0, 0], dtype=np.float32),
         track_length=-float(track[0]), tip_num_edges=14,
