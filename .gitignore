@@ -18,3 +18,15 @@ env/
 *.log.*
 *.lock
 .kit/
+
+# Private third-party dependencies (never publish)
+third_party/
+
+# Generated simulation states
+runtime/
+
+# Accidental shell artifact
+ReadVessel*
+
+# Backup files
+*.bak
