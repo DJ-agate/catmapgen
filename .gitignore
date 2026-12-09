@@ -30,3 +30,10 @@ ReadVessel*
 
 # Backup files
 *.bak
+
+# Apptainer images
+*.sif
+
+# Local patient datasets and generated data
+datasets/
+patient_data/
