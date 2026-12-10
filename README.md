@@ -6,6 +6,70 @@ The container packages the Python dependencies and solver libraries. Patient-spe
 
 IMPORTANT: This is the i4h Python/Slang catheter workflow. It does not install the standalone NVIDIA Isaac Sim application.
 
+## Quick Start (tested on MSI)
+
+> **Authorship note:** This section was written by Claude (Claude Code, an AI assistant) by reconstructing
+> the commands from the shell history on Ethan's MSI account after the environment was successfully set up
+> on 2026-12-09. The image built this way (`environment/i4h-catheter.sif`) was checked against
+> `environment/i4h-python.def` and matches. The history shows commands but not their output, so if a step
+> fails for you, check the detailed sections below and the Troubleshooting section.
+
+### What is Apptainer, briefly?
+
+- A **`.sif` file** is a single file containing a whole Linux system with every dependency (CUDA, PyTorch,
+  Warp, slangpy, fluorosim, the catheter solver, ...) already installed. You never `pip install` on the cluster.
+- The **`.def` file** (`environment/i4h-python.def`) is the recipe used to build that `.sif`.
+- `apptainer exec --nv image.sif <command>` runs `<command>` *inside* the image. `--nv` gives it the GPU.
+  Your project folder is still visible from inside, so scripts read and write your normal files.
+
+### Steps
+
+Run these on an MSI node with an NVIDIA GPU. For the final interactive viewer you also need a graphical
+session (`$DISPLAY` must be set).
+
+```bash
+# 1. Clone the project branch (use a path WITHOUT spaces)
+git clone -b tarun/milestone-1-and-2-isaacsim git@github.com:DJ-agate/catmapgen.git
+cd catmapgen
+
+# 2. Point Apptainer's temporary build space and cache at local scratch.
+#    The image is ~11 GB. Building it in your home directory is what failed for us.
+#    /scratch.local is per-node, so re-run these lines in every new session before building.
+export APPTAINER_TMPDIR=/scratch.local/$USER/apptainer-tmp
+export APPTAINER_CACHEDIR=/scratch.local/$USER/apptainer-cache
+mkdir -p $APPTAINER_TMPDIR $APPTAINER_CACHEDIR
+
+# 3. Build the container (slow; produces environment/i4h-catheter.sif, which is git-ignored)
+bash scripts/setup_environment.sh
+
+# 4. Download just the two TopCoW files needed for case 008.
+#    fetch_zip_members.py pulls single files out of the 10.5 GB zip without downloading all of it.
+python3 fetch_zip_members.py \
+    "https://zenodo.org/records/15692630/files/TopCoW2024_Data_Release.zip?download=1" \
+    datasets/topcow/case008 \
+    TopCoW2024_Data_Release/imagesTr/topcow_ct_008_0000.nii.gz \
+    TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_008.nii.gz
+
+# 5. Convert the CT into simulation inputs (runs inside the container)
+apptainer exec --nv environment/i4h-catheter.sif vdt-preprocess-ct \
+    --nifti datasets/topcow/case008/topcow_ct_008_0000.nii.gz \
+    --output-dir patient_data/case008
+# Expect: patient_data/case008/{hu_volume.npy, mu_volume.npy, metadata.json}
+
+# 6. Launch the interactive catheter simulation
+bash scripts/run_simulation.sh patient_data/case008/
+```
+
+### Notes
+
+- **Skipping the build:** the `.sif` is a normal file. If a teammate already has a working
+  `i4h-catheter.sif`, copying it into your `environment/` folder (e.g. via a shared group directory)
+  works instead of step 3.
+- **`rendering` symlink:** the repo root contains `rendering -> fluorosim/rendering`, which the workflow
+  needed to find the renderer. It is committed, so a fresh clone already has it.
+- **What did not work:** an earlier attempt that ran a stock `nvidia/cuda` image with a writable
+  `--overlay` file was abandoned. Use the `.def` and `scripts/setup_environment.sh` path above instead.
+
 ## 1. Software and Hardware Requirements
 
 - Linux workstation or HPC environment.
