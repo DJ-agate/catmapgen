@@ -20,9 +20,20 @@ def panel(stage, folder, mesh, run, label, color, shift):
         faces = a["faces"]
         # Display only the inlet and first bend. Dynamics use the complete volume.
         faces = faces[wall[faces, 2].max(axis=1) <= 0.031]
+        # A descending branch can reappear below the display cut. Keep only
+        # triangles connected to the inlet in this view, without editing the mask.
+        active = np.zeros(len(wall), dtype=bool)
+        active[faces[wall[faces, 2].min(axis=1) < 1e-7]] = True
+        while True:
+            group = active[faces].any(axis=1)
+            count = active.sum()
+            active[faces[group]] = True
+            if active.sum() == count:
+                break
+        faces = faces[group]
         used, index = np.unique(faces.ravel(), return_inverse=True)
-        vessel = surface(stage, label+"_ICA", index.reshape(-1, 3), (0.13, 0.51, 0.74), 0.24)
-        offset = np.array([shift, 0, 0])
+        vessel = surface(stage, label+"_ICA", index.reshape(-1, 3), (0.13, 0.51, 0.74), 0.15)
+        offset = np.array([shift, 0, 0.1])  # clear the viewport grid
         pose(vessel, wall[used]+offset)
         # Crop only the shaft outside the field of view, keeping every tip position.
         xyz = d["frames"][:, -48:] @ np.array(meta["basis"]).T
@@ -65,7 +76,7 @@ def main():
     camera = UsdGeom.Camera.Define(stage, "/World/Case8Camera")
     camera.CreateClippingRangeAttr(Gf.Vec2f(0.0001, 2.0))
     camera.CreateFocalLengthAttr(26.0)
-    target = Gf.Vec3d(0.004, 0., 0.013)
+    target = Gf.Vec3d(0.004, 0., 0.113)
     eye = target + Gf.Vec3d(0, -0.090, 0)
     camera.AddTransformOp().Set(Gf.Matrix4d().SetLookAt(eye, target, Gf.Vec3d(0,0,1)).GetInverse())
     stage.GetRootLayer().Save()
