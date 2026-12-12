@@ -1170,6 +1170,16 @@ class SlangViewportApp:
 
         mesh = extract_vessel_mesh(mask, spacing_zyx_mm=spacing_ds, origin_xyz_mm=origin_xyz, device="cuda")
 
+        # Save the contact mesh (CT coordinates, mm) so it can be inspected in a 3D viewer.
+        import trimesh
+
+        repo_root = Path(__file__).resolve().parents[1]
+        export_path = repo_root / "Case_08" / f"contact_mesh_downsample_{self.mask_downsample}.obj"
+        points_mm = mesh.points.numpy() * 1000.0  # meters -> mm
+        triangles = mesh.indices.numpy().reshape(-1, 3)  # flat list -> 3 per triangle
+        trimesh.Trimesh(points_mm, triangles, process=False).export(str(export_path))
+        print(f"[Viewport] Saved contact mesh to {export_path}", flush=True)
+
         x_start_mm = ox + nx * sx_mm * 0.15
         x_end_mm = ox + nx * sx_mm * 0.80
         rod_len_m = (x_end_mm - x_start_mm) / 1000.0
