@@ -256,6 +256,42 @@ bash scripts/run_simulation.sh /path/to/patient_data --help
 
 The host must have a working graphical X11 session for the interactive viewport.
 
+### 6.1 Start the Catheter at the ICA Entry (`--insertion-axis body-axis`)
+
+> **UNTESTED:** This option has not been run in the full interactive viewport or inside the Apptainer container. Check the starting position on screen before relying on any results.
+
+By default, the run script places the catheter in a straight line across the scan, regardless of where the vessel is. The `body-axis` option starts it at the entry of the ICA instead.
+
+1. Convert the CT and vessel segmentation into simulation inputs, using a Python environment with `nibabel` and `numpy`:
+
+```bash
+python scripts/data/convert_segmentation.py
+```
+
+This uses the simplified right ICA segmentation and CT in `Case_08/` and writes `vessel_mask.npy`, `mu_volume.npy` and `metadata.json` to `patient_data/case008_rica/`. Use `--input`, `--ct` and `--output` for other cases.
+
+2. Launch with the new option:
+
+```bash
+bash scripts/run_simulation.sh patient_data/case008_rica \
+    --mask-downsample 1 \
+    --insertion-axis body-axis
+```
+
+`--mask-downsample 1` keeps the thin vessels connected in the contact mesh. The viewport also needs `trimesh`, which it uses to save the contact mesh to `Case_08/`. It is not yet listed in `environment/requirements.txt`, so add it there before building the container.
+
+How the catheter is placed:
+
+- **Tip:** at the lowest (smallest Z) voxel of the vessel skeleton, computed from the full-resolution `vessel_mask.npy` with scikit-image's `skeletonize`.
+- **Direction:** straight along +Z, parallel to the long axis of the body.
+- **Base:** one catheter length directly below the tip. The length is 65% of the scan width, about 88 mm for case 008, so most of the catheter starts outside the vessel.
+
+Assumptions:
+
+- The scan's Z axis increases toward the head.
+- The ICA is the lowest vessel in the mask. If the mask includes other neck vessels, such as the vertebral arteries, the tip may start in the wrong one.
+- The ICA runs parallel to the body axis at its entry. In case 008 it is tilted by about 7 degrees.
+
 ## 7. Running Manually
 
 The equivalent container command is:

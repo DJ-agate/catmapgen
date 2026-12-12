@@ -250,6 +250,22 @@ def _downsample_binary_mask(
     return ds_mask, (sz * f, sy * f, sx * f)
 
 
+def _lowest_skeleton_point_xyz_mm(
+    mask_zyx: np.ndarray,
+    spacing_zyx_mm: tuple[float, float, float],
+    origin_xyz_mm: tuple[float, float, float],
+) -> np.ndarray:
+    """Return the lowest (smallest Z) vessel skeleton voxel as physical x,y,z in mm."""
+    from skimage.morphology import skeletonize
+
+    skeleton_zyx = np.argwhere(skeletonize(mask_zyx > 0))
+    if skeleton_zyx.size == 0:
+        raise ValueError("Vessel skeleton is empty; cannot place the catheter tip.")
+    lowest_zyx = skeleton_zyx[np.argmin(skeleton_zyx[:, 0])]
+    sz, sy, sx = spacing_zyx_mm
+    return np.asarray(origin_xyz_mm) + lowest_zyx[::-1] * np.array([sx, sy, sz])
+
+
 def _mask_centroid_xyz_mm(
     mask_zyx: np.ndarray,
     spacing_zyx_mm: tuple[float, float, float],
@@ -1188,6 +1204,16 @@ class SlangViewportApp:
         track_dir = np.array([1.0, 0.0, 0.0], dtype=np.float32)
         track_length_m = rod_len_m
         axis_status = "straight +X"
+        if self.insertion_axis == "body-axis":
+            # Tip at the lowest vessel skeleton voxel (ICA entry), catheter parallel to the
+            # body's long axis. Assumes +Z is superior and the ICA is the lowest vessel.
+            if mask_full is None:
+                raise ValueError("--insertion-axis body-axis needs a real vessel mask.")
+            tip_mm = _lowest_skeleton_point_xyz_mm(mask_full, (sz_mm, sy_mm, sx_mm), (ox, oy, oz))
+            track_dir = np.array([0.0, 0.0, 1.0], dtype=np.float32)
+            track_start_m = (tip_mm / 1000.0 - rod_len_m * track_dir).astype(np.float32)
+            axis_status = "body axis +Z, tip at lowest skeleton voxel"
+            print(f"[Viewport] Catheter tip placed at CT mm: {tip_mm}", flush=True)
         guide_path_local_m: np.ndarray | None = None
         guide_path_length_m = 0.0
         ct_offset_m = track_start_m.copy()
@@ -2690,8 +2716,9 @@ def main() -> None:
         "--insertion-axis",
         type=str,
         default="centerline",
-        choices=["straight", "centerline"],
-        help="Track axis source: straight +X or centerline PCA from centerline_points_mm.npy",
+        choices=["straight", "centerline", "body-axis"],
+        help="Track axis source: straight +X, centerline PCA from centerline_points_mm.npy, "
+        "or body-axis (tip at the lowest vessel skeleton voxel, catheter along +Z)",
     )
     parser.add_argument(
         "--centerline-file",
