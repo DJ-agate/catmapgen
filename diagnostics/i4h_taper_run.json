@@ -1,0 +1,25 @@
+{
+  "upstream_commit": "6232f84e5c6878f5df3012b97172d6a64015ae5f",
+  "solver": "XCathRodSolver, adapted SDF containment with per-node clearance",
+  "steps": 480,
+  "root_advance_mm": 10.0,
+  "rod_elements": 100,
+  "shaft_diameter_mm": 1.574800000526011,
+  "tip_diameter_mm": 0.7999999797903001,
+  "taper_length_mm": 20.0,
+  "initial_tip_axial_mm": -1.0000020265579224,
+  "final_tip_axial_from_inlet_mm": 9.000146761536598,
+  "max_segment_length_error_mm": 5.704350769519806e-06,
+  "max_wall_projection_mm": 0.0,
+  "nodes_corrected_by_wall": 0,
+  "no_wall_max_projection_mm": 0.0,
+  "tip_difference_vs_no_wall_mm": 0.0,
+  "checks": {
+    "finite": true,
+    "starts_outside": true,
+    "ends_beyond_inlet": true,
+    "root_tracks_command": true,
+    "lengths_bounded": true,
+    "taper_decreases": true
+  }
+}

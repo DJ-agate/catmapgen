@@ -1,0 +1,36 @@
+{
+  "case": "TopCoW 8",
+  "input": "Per-vessel marching-cubes OBJs and source affine",
+  "spacing_mm": [
+    0.50390625,
+    0.50390625,
+    0.75
+  ],
+  "grid_boundaries_verified_axes": [
+    0,
+    1,
+    2
+  ],
+  "recovered_voxel_counts": {
+    "BA": 553,
+    "R_PCA": 496,
+    "L_PCA": 612
+  },
+  "ba_interface_shared_voxel_faces": {
+    "R_PCA": 14,
+    "L_PCA": 12
+  },
+  "ba_connected_voxel_counts": {
+    "BA": 553,
+    "R_PCA": 496,
+    "L_PCA": 612
+  },
+  "union_voxel_count": 1661,
+  "catheter_outcome": "not tested",
+  "collision_surface": {
+    "surface_triangles": 5349,
+    "inlet_triangles_removed": 51,
+    "inlet_boundary_edges": 17,
+    "inlet_boundary_loops": 1
+  }
+}

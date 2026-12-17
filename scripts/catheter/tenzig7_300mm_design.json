@@ -1,0 +1,28 @@
+{
+  "name": "Tenzig 7 approximation, 300 mm, linear stiffness",
+  "notes": "Diameters and taper as the Tenzig 7 Start design: 0.787 mm (0.031 in) at the very tip to 1.575 mm (0.062 in) at 20 mm, constant after; solid. E 18 MPa over the tip, then linear from 18 MPa at 20 mm to 500 MPa at the proximal end (300 mm). G = E / 2.8 (Poisson's ratio 0.4), as in the original. Friction 0.05.",
+  "length_mm": 300,
+  "friction": 0.05,
+  "tip": {
+    "length_mm": 20,
+    "od_end_mm": 0.787,
+    "id_end_mm": 0,
+    "E_mpa": 18,
+    "G_mpa": 6.43
+  },
+  "shaft": {
+    "od_mm": 1.575,
+    "id_mm": 0,
+    "variation": "linear",
+    "start": {
+      "from_tip_mm": 20,
+      "E_mpa": 18,
+      "G_mpa": 6.43
+    },
+    "end": {
+      "from_tip_mm": 300,
+      "E_mpa": 500,
+      "G_mpa": 178.6
+    }
+  }
+}

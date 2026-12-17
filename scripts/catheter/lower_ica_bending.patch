@@ -1,0 +1,86 @@
+--- a/scripts/catheter/run_ica.py
++++ b/scripts/catheter/run_ica.py
+@@ -96,6 +96,50 @@
+     peaks[i] = wp.max(peaks[i], depth)
+ 
+ 
++
++@wp.kernel
++def limit_sharp_bends(pos: wp.array(dtype=wp.vec3), inv: wp.array(dtype=float),
++                     maximum_offset: float, phase: int, count: int):
++    i = 3 * wp.tid() + phase
++    if i+2 >= count or inv[i+1] <= 0.0 or pos[i+1][0] <= 0.0:
++        return
++    offset = pos[i+1] - 0.5 * (pos[i]+pos[i+2])
++    distance = wp.length(offset)
++    if distance > maximum_offset:
++        total = inv[i+1] + 0.25 * (inv[i]+inv[i+2])
++        corr = offset * ((distance-maximum_offset)/(distance*total))
++        pos[i] = pos[i]+0.5*inv[i]*corr
++        pos[i+1] = pos[i+1]-inv[i+1]*corr
++        pos[i+2] = pos[i+2]+0.5*inv[i+2]*corr
++
++@wp.kernel
++def accumulate_self_contact(pos: wp.array(dtype=wp.vec3), inv: wp.array(dtype=float),
++                            radius: wp.array(dtype=float), correction: wp.array(dtype=wp.vec3),
++                            count: int, step: float):
++    i = wp.tid()
++    correction[i] = wp.vec3(0.0, 0.0, 0.0)
++    if inv[i] <= 0.0 or pos[i][0] <= 0.0:
++        return
++    first = wp.max(0, wp.min(count-1, int(-pos[0][0]/step)-2))
++    delta = wp.vec3(0.0, 0.0, 0.0)
++    for j in range(first,count):
++        if wp.abs(i-j) >= 3 and pos[j][0] > 0.0:
++            offset = pos[i]-pos[j]
++            distance = wp.length(offset)
++            penetration = radius[i]+radius[j]-distance
++            if penetration > 0.0 and distance > 1.0e-9:
++                delta = delta + offset*(penetration*inv[i]/(distance*(inv[i]+inv[j])))
++    size = wp.length(delta)
++    if size > 0.0002:
++        delta = delta*(0.0002/size)
++    correction[i] = delta
++
++@wp.kernel
++def apply_self_contact(pos: wp.array(dtype=wp.vec3), corr: wp.array(dtype=wp.vec3)):
++    i = wp.tid()
++    pos[i] = pos[i] + corr[i]
++
++
+ class FeedSolver(TaperedCatheterSolver):
+     def _project_track_guidance(self, ws, dev):
+         wp.launch(feed, dim=ws.num_points, inputs=[ws.positions, ws.predicted_positions,
+@@ -110,6 +154,15 @@
+             for parity in (0, 1):
+                 wp.launch(project_rod_lengths, dim=(n+1)//2, inputs=[
+                     ws.predicted_positions, self.mobile, STEP, parity, n], device=dev)
++            for phase in (0, 1, 2):
++                wp.launch(limit_sharp_bends, dim=(n+3)//3, inputs=[
++                    ws.predicted_positions, self.mobile, STEP*0.3826834, phase, n+1], device=dev)
++            if (k+1) % 4 == 0 or k+1 == self.contact_length_iterations:
++                wp.launch(accumulate_self_contact, dim=n+1, inputs=[
++                    ws.predicted_positions, self.mobile, self.node_radii, self.self_correction, n+1, STEP],
++                    device=dev)
++                wp.launch(apply_self_contact, dim=n+1, inputs=[
++                    ws.predicted_positions, self.self_correction], device=dev)
+             if not self.collision_enabled:
+                 continue
+             wp.launch(contact, dim=n+1, inputs=[ws.positions, ws.predicted_positions,
+@@ -153,6 +206,7 @@
+     solver.attempts = wp.zeros(n+1, dtype=float, device=cfg.device)
+     solver.mu = float(mu)
+     solver.mobile = wp.zeros(n+1, dtype=float, device=cfg.device)
++    solver.self_correction = wp.zeros(n+1, dtype=wp.vec3, device=cfg.device)
+     ws = solver._ws
+     np.testing.assert_allclose(ws.bend_stiffness.numpy()[:, 0], bends, rtol=1e-5)
+     initial = ws.positions.numpy()
+@@ -214,7 +268,7 @@
+     p.add_argument("--limit", type=float, default=0.1, help="prediction bound per step, mm (0 disables)")
+     p.add_argument("--pilot", action="store_true")
+     args = p.parse_args()
+-    if not (0 <= args.limit <= 2 and 0 < args.speed <= 20 and 2 <= args.advance <= 45 and args.iterations > 0):
++    if not (0 <= args.limit <= 2 and 0 < args.speed <= 20 and 2 <= args.advance <= 100 and args.iterations > 0):
+         p.error("Use 2-45 mm, positive speed up to 20 mm/s and positive iterations.")
+     with np.load(args.mesh) as a:
+         origin = a["origin"]

@@ -1,0 +1,22 @@
+{
+  "label": "provisional segmented catheter contact baseline; not calibrated to Tenzing 7",
+  "links": 50,
+  "length_m": 0.1,
+  "shaft_radius_m": 0.0007874,
+  "tip_radius_m": 0.0004,
+  "taper_length_m": 0.02,
+  "mass_per_link_kg": 0.00001,
+  "bending_limit_degrees": 20,
+  "bending_stiffness_Nm_per_degree": 1e-8,
+  "bending_damping_Nm_s_per_degree": 1e-10,
+  "contact_offset_m": 0.00002,
+  "rest_offset_m": 0,
+  "static_friction": 0.1,
+  "dynamic_friction": 0.1,
+  "restitution": 0,
+  "physics_steps_per_second": 240,
+  "solver_position_iterations": 32,
+  "solver_velocity_iterations": 16,
+  "gravity_m_s2": 0,
+  "anchor": "proximal link is kinematic; no advancement command"
+}
