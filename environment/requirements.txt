@@ -1,0 +1,13 @@
+numpy==1.26.4
+scipy==1.15.3
+warp-lang==1.15.0
+slangpy==0.43.1
+opencv-python==4.10.0.84
+matplotlib==3.10.9
+vtk==9.6.2
+scikit-image==0.25.2
+SimpleITK==2.5.2
+nibabel==5.3.2
+pydicom==3.0.2
+pillow==13.0.0
+tqdm==4.70.1

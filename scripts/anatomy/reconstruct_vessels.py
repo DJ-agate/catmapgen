@@ -11,7 +11,7 @@ from skimage.measure import marching_cubes
 # 1. Paths and anatomical labels
 # --------------------------------------------------
 
-DATA_DIR = Path.home() / "datasets/topcow/case008"
+DATA_DIR = Path("Case_08") #Rewrite based off of where your data is stored
 OUTPUT_DIR = Path("isaac_sim/anatomy/meshes")
 
 SEG_PATH = DATA_DIR / "topcow_ct_008.nii.gz"

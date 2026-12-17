@@ -1,0 +1,22 @@
+################################################
+# ITK-SnAP Label Description File
+# File format: 
+# IDX   -R-  -G-  -B-  -A--  VIS MSH  LABEL
+# Fields: 
+#    IDX:   Zero-based index 
+#    -R-:   Red color component (0..255)
+#    -G-:   Green color component (0..255)
+#    -B-:   Blue color component (0..255)
+#    -A-:   Label transparency (0.00 .. 1.00)
+#    VIS:   Label visibility (0 or 1)
+#    MSH:   Label mesh visibility (0 or 1)
+#  LABEL:   Label description 
+################################################
+    0     0    0    0        0  0  0    "Clear Label"
+    4     0  255  190        1  1  1    "R-ICA-C6-C7"
+    5   120   63  193        1  1  1    "R-M1"
+   11   221    0  255        1  1  1    "R-A1A2"
+   13   255    0    0        1  0  0    "R-A3"
+   17   255  255    0        1  0  0    "R-M2"
+   18     0  255  255        1  0  0    "R-M3"
+   35   218  112  214        1  1  1    "R-ICA-C1-C5"
